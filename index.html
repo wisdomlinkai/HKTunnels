@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-HK" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#18181b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="三隧收費" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- App Info -->
+    <title>HK 三隧收費預測</title>
+    <meta name="description" content="香港三條過海隧道收費預測 - 紅隧、東隧、西隧時間變化收費" />
+    <meta name="keywords" content="香港, 隧道, 收費, 紅隧, 東隧, 西隧, 過海, CHT, EHC, WHC" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="HK 三隧收費預測" />
+    <meta property="og:description" content="香港三條過海隧道收費預測 - 即時查看紅隧、東隧、西隧時間變化收費" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_HK" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

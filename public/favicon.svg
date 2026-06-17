@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="100" fill="#18181b"/>
+  <g transform="translate(0, -20)">
+    <rect x="60" y="180" width="392" height="20" rx="10" fill="#3f3f46"/>
+    <rect x="60" y="220" width="120" height="100" rx="16" fill="#27272a" stroke="#3f3f46" stroke-width="4"/>
+    <rect x="196" y="220" width="120" height="100" rx="16" fill="#27272a" stroke="#3f3f46" stroke-width="4"/>
+    <rect x="332" y="220" width="120" height="100" rx="16" fill="#27272a" stroke="#3f3f46" stroke-width="4"/>
+    <text x="120" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="bold" fill="white">$20</text>
+    <text x="256" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="bold" fill="white">$30</text>
+    <text x="392" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="bold" fill="white">$60</text>
+    <rect x="90" y="335" width="60" height="30" rx="15" fill="#10b981"/>
+    <rect x="226" y="335" width="60" height="30" rx="15" fill="#f59e0b"/>
+    <rect x="362" y="335" width="60" height="30" rx="15" fill="#ef4444"/>
+    <text x="120" y="356" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="white">非繁忙</text>
+    <text x="256" y="356" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="white">正常</text>
+    <text x="392" y="356" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="white">繁忙</text>
+  </g>
+  <text x="256" y="460" text-anchor="middle" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#a1a1aa">HK 三隧</text>
+</svg>
