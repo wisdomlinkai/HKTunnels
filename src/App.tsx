@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Clock, Car, Share2, AlertTriangle, ChevronDown, Calendar, Check } from 'lucide-react';
+import { Clock, Car, Share2, AlertTriangle, ChevronDown, Calendar, Check, Sun, Moon, Monitor } from 'lucide-react';
 import {
   tunnels,
   vehicleTypes,
@@ -11,6 +11,68 @@ import {
   getDefaultDayType,
   getScheduleSegments,
 } from './tollData';
+
+function ThemeToggle({
+  themeMode,
+  setThemeMode,
+  isLightMode = false,
+}: {
+  themeMode: 'auto' | 'light' | 'dark';
+  setThemeMode: (mode: 'auto' | 'light' | 'dark') => void;
+  isLightMode?: boolean;
+}) {
+  return (
+    <div className={`flex items-center gap-0.5 rounded-lg p-0.5 ${
+      isLightMode ? 'bg-gray-200' : 'bg-zinc-700/50'
+    }`}>
+      <button
+        onClick={() => setThemeMode('light')}
+        className={`p-1.5 rounded transition-colors ${
+          themeMode === 'light'
+            ? isLightMode 
+              ? 'bg-white text-amber-500 shadow-sm'
+              : 'bg-zinc-600 text-amber-400'
+            : isLightMode
+              ? 'text-zinc-400 hover:text-zinc-600'
+              : 'text-zinc-500 hover:text-zinc-300'
+        }`}
+        title="Light mode"
+      >
+        <Sun className="w-4 h-4" />
+      </button>
+      <button
+        onClick={() => setThemeMode('auto')}
+        className={`p-1.5 rounded transition-colors ${
+          themeMode === 'auto'
+            ? isLightMode
+              ? 'bg-white text-emerald-500 shadow-sm'
+              : 'bg-zinc-600 text-emerald-400'
+            : isLightMode
+              ? 'text-zinc-400 hover:text-zinc-600'
+              : 'text-zinc-500 hover:text-zinc-300'
+        }`}
+        title="Auto (day/night)"
+      >
+        <Monitor className="w-4 h-4" />
+      </button>
+      <button
+        onClick={() => setThemeMode('dark')}
+        className={`p-1.5 rounded transition-colors ${
+          themeMode === 'dark'
+            ? isLightMode
+              ? 'bg-white text-indigo-500 shadow-sm'
+              : 'bg-zinc-600 text-indigo-400'
+            : isLightMode
+              ? 'text-zinc-400 hover:text-zinc-600'
+              : 'text-zinc-500 hover:text-zinc-300'
+        }`}
+        title="Dark mode"
+      >
+        <Moon className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
 
 function formatTime(date: Date): string {
   return date.toLocaleTimeString('en-HK', {
@@ -36,6 +98,7 @@ function TunnelCard({
   isInTransition,
   isSelected,
   onSelect,
+  isLightMode = false,
 }: {
   tunnel: TunnelInfo;
   toll: number;
@@ -43,6 +106,7 @@ function TunnelCard({
   isInTransition: boolean;
   isSelected: boolean;
   onSelect: () => void;
+  isLightMode?: boolean;
 }) {
   return (
     <button
@@ -52,11 +116,13 @@ function TunnelCard({
         e.preventDefault();
         onSelect();
       }}
-      className={`bg-zinc-800 rounded-2xl p-4 flex-1 min-w-0 border-2 shadow-lg transition-all duration-200 relative cursor-pointer ${
+      className={`rounded-2xl p-4 flex-1 min-w-0 border-2 shadow-lg transition-all duration-200 relative cursor-pointer ${
         isSelected
-          ? `${periodStyle.border} scale-105 z-10 ring-2 ring-white/20`
-          : 'border-zinc-700 hover:border-zinc-600 active:scale-95'
-      }`}
+          ? `${periodStyle.border} scale-105 z-10 ring-2 ${isLightMode ? 'ring-black/10' : 'ring-white/20'}`
+          : isLightMode
+            ? 'border-gray-300 hover:border-gray-400 active:scale-95'
+            : 'border-zinc-700 hover:border-zinc-600 active:scale-95'
+      } ${isLightMode ? 'bg-white' : 'bg-zinc-800'}`}
     >
       {isSelected && (
         <div className="absolute -top-2 -right-2 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center">
@@ -64,14 +130,14 @@ function TunnelCard({
         </div>
       )}
       <div className="text-center">
-        <h3 className={`font-bold text-zinc-100 ${isSelected ? 'text-lg' : 'text-base'}`}>
+        <h3 className={`font-bold ${isSelected ? 'text-lg' : 'text-base'} ${isLightMode ? 'text-zinc-900' : 'text-zinc-100'}`}>
           {tunnel.shortName}
         </h3>
-        <p className="text-xs text-zinc-500 truncate">{tunnel.nameCn}</p>
+        <p className={`text-xs truncate ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>{tunnel.nameCn}</p>
       </div>
 
       <div className="mt-3 text-center">
-        <span className={`font-extrabold text-white ${isSelected ? 'text-5xl' : 'text-4xl'}`}>
+        <span className={`font-extrabold ${isSelected ? 'text-5xl' : 'text-4xl'} ${isLightMode ? 'text-zinc-900' : 'text-white'}`}>
           ${toll}
         </span>
         {isInTransition && (
@@ -93,9 +159,11 @@ function TunnelCard({
 function TimeSlider({
   totalMinutes,
   onTimeChange,
+  isLightMode = false,
 }: {
   totalMinutes: number;
   onTimeChange: (minutes: number) => void;
+  isLightMode?: boolean;
 }) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onTimeChange(parseInt(e.target.value, 10));
@@ -108,16 +176,24 @@ function TimeSlider({
   };
 
   return (
-    <div className="bg-zinc-800 rounded-2xl p-4 border border-zinc-700">
+    <div className={`rounded-2xl p-4 border ${
+      isLightMode 
+        ? 'bg-white border-gray-200' 
+        : 'bg-zinc-800 border-zinc-700'
+    }`}>
       <label className="block text-center mb-3">
-        <span className="text-zinc-400 text-sm flex items-center justify-center gap-2">
+        <span className={`text-sm flex items-center justify-center gap-2 ${
+          isLightMode ? 'text-zinc-600' : 'text-zinc-400'
+        }`}>
           <Clock className="w-4 h-4" />
           預測時間
         </span>
       </label>
 
       <div className="text-center mb-4">
-        <span className="text-5xl font-bold text-white tracking-wider">
+        <span className={`text-5xl font-bold tracking-wider ${
+          isLightMode ? 'text-zinc-900' : 'text-white'
+        }`}>
           {formatSliderTime(totalMinutes)}
         </span>
       </div>
@@ -128,7 +204,7 @@ function TimeSlider({
         max="1439"
         value={totalMinutes}
         onChange={handleChange}
-        className="w-full h-3 bg-zinc-700 rounded-full appearance-none cursor-pointer
+        className={`w-full h-3 rounded-full appearance-none cursor-pointer
                    [&::-webkit-slider-thumb]:appearance-none
                    [&::-webkit-slider-thumb]:w-7
                    [&::-webkit-slider-thumb]:h-7
@@ -144,10 +220,10 @@ function TimeSlider({
                    [&::-moz-range-thumb]:bg-emerald-500
                    [&::-moz-range-thumb]:border-2
                    [&::-moz-range-thumb]:border-white
-                   [&::-moz-range-thumb]:cursor-grab"
+                   [&::-moz-range-thumb]:cursor-grab`}
       />
 
-      <div className="flex justify-between mt-2 text-xs text-zinc-500">
+      <div className={`flex justify-between mt-2 text-xs ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
         <span>00:00</span>
         <span>06:00</span>
         <span>12:00</span>
@@ -162,20 +238,28 @@ function DayTypeSelector({
   selected,
   onSelect,
   defaultDayType,
+  isLightMode = false,
 }: {
   selected: DayType;
   onSelect: (type: DayType) => void;
   defaultDayType: DayType;
+  isLightMode?: boolean;
 }) {
   const isAuto = selected === defaultDayType;
 
   return (
-    <div className="bg-zinc-800 rounded-xl p-3 border border-zinc-700">
+    <div className={`rounded-xl p-3 border ${
+      isLightMode ? 'bg-white border-gray-200' : 'bg-zinc-800 border-zinc-700'
+    }`}>
       <div className="flex items-center gap-2 mb-2">
-        <Calendar className="w-4 h-4 text-zinc-400" />
-        <span className="text-zinc-400 text-sm">日子類型</span>
+        <Calendar className={`w-4 h-4 ${isLightMode ? 'text-zinc-600' : 'text-zinc-400'}`} />
+        <span className={`text-sm ${isLightMode ? 'text-zinc-600' : 'text-zinc-400'}`}>日子類型</span>
         {isAuto && (
-          <span className="text-xs text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded-full">
+          <span className={`text-xs px-2 py-0.5 rounded-full ${
+            isLightMode 
+              ? 'text-emerald-600 bg-emerald-100' 
+              : 'text-emerald-400 bg-emerald-500/20'
+          }`}>
             自動
           </span>
         )}
@@ -186,7 +270,9 @@ function DayTypeSelector({
           className={`flex-1 py-3 rounded-lg font-medium text-sm transition-all ${
             selected === 'weekday'
               ? 'bg-emerald-500 text-white'
-              : 'bg-zinc-700 text-zinc-300 hover:bg-zinc-600'
+              : isLightMode
+                ? 'bg-gray-100 text-zinc-700 hover:bg-gray-200'
+                : 'bg-zinc-700 text-zinc-300 hover:bg-zinc-600'
           }`}
         >
           平日 (星期一至六)
@@ -196,13 +282,15 @@ function DayTypeSelector({
           className={`flex-1 py-3 rounded-lg font-medium text-sm transition-all ${
             selected === 'holiday'
               ? 'bg-violet-500 text-white'
-              : 'bg-zinc-700 text-zinc-300 hover:bg-zinc-600'
+              : isLightMode
+                ? 'bg-gray-100 text-zinc-700 hover:bg-gray-200'
+                : 'bg-zinc-700 text-zinc-300 hover:bg-zinc-600'
           }`}
         >
           星期日 / 公眾假期
         </button>
       </div>
-      <p className="text-xs text-zinc-500 mt-2 text-center">
+      <p className={`text-xs mt-2 text-center ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
         公眾假期以星期日模式計算
       </p>
     </div>
@@ -212,9 +300,11 @@ function DayTypeSelector({
 function VehicleSelector({
   selected,
   onSelect,
+  isLightMode = false,
 }: {
   selected: VehicleType;
   onSelect: (type: VehicleType) => void;
+  isLightMode?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const selectedVehicle = vehicleTypes.find((v) => v.id === selected);
@@ -223,17 +313,25 @@ function VehicleSelector({
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 bg-zinc-800 px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-zinc-600 transition-colors"
+        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-colors ${
+          isLightMode
+            ? 'bg-white border-gray-300 hover:border-gray-400 text-zinc-900'
+            : 'bg-zinc-800 border-zinc-700 hover:border-zinc-600 text-zinc-100'
+        }`}
       >
-        <Car className="w-5 h-5 text-emerald-500" />
-        <span className="text-zinc-100 font-medium">{selectedVehicle?.nameCn}</span>
+        <Car className={`w-5 h-5 ${isLightMode ? 'text-emerald-600' : 'text-emerald-500'}`} />
+        <span className="font-medium">{selectedVehicle?.nameCn}</span>
         <ChevronDown
-          className={`w-4 h-4 text-zinc-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''} ${isLightMode ? 'text-zinc-600' : 'text-zinc-500'}`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full right-0 mt-2 bg-zinc-800 rounded-xl border border-zinc-700 shadow-xl z-50 overflow-hidden min-w-[180px]">
+        <div className={`absolute top-full right-0 mt-2 rounded-xl border shadow-xl z-50 overflow-hidden min-w-[180px] ${
+          isLightMode
+            ? 'bg-white border-gray-200'
+            : 'bg-zinc-800 border-zinc-700'
+        }`}>
           {vehicleTypes.map((vehicle) => (
             <button
               key={vehicle.id}
@@ -241,12 +339,18 @@ function VehicleSelector({
                 onSelect(vehicle.id);
                 setIsOpen(false);
               }}
-              className={`w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-zinc-700 transition-colors ${
-                selected === vehicle.id ? 'bg-zinc-700' : ''
+              className={`w-full flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
+                selected === vehicle.id
+                  ? isLightMode ? 'bg-gray-100' : 'bg-zinc-700'
+                  : isLightMode ? 'hover:bg-gray-50' : 'hover:bg-zinc-700'
               }`}
             >
-              <span className="text-zinc-100">{vehicle.nameCn}</span>
-              <span className="text-zinc-500 text-sm">×{vehicle.multiplier}</span>
+              <span className={isLightMode ? 'text-zinc-900' : 'text-zinc-100'}>
+                {vehicle.nameCn}
+              </span>
+              <span className={`text-sm ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
+                ×{vehicle.multiplier}
+              </span>
             </button>
           ))}
         </div>
@@ -259,37 +363,49 @@ function NextChangeInfo({
   minutes,
   toll,
   tunnelName,
+  isLightMode = false,
 }: {
   minutes: number | null;
   toll: number | null;
   tunnelName: string;
+  isLightMode?: boolean;
 }) {
   if (minutes === null || toll === null || minutes <= 0) return null;
 
   return (
-    <div className="bg-zinc-800/50 rounded-xl p-3 border border-zinc-700 text-center">
-      <p className="text-zinc-400 text-sm">
-        <span className="text-white font-bold">{tunnelName}</span> 還有{' '}
-        <span className="text-white font-bold">{minutes}</span> 分鐘變為{' '}
+    <div className={`rounded-xl p-3 border text-center ${
+      isLightMode 
+        ? 'bg-gray-50 border-gray-200' 
+        : 'bg-zinc-800/50 border-zinc-700'
+    }`}>
+      <p className={`text-sm ${isLightMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
+        <span className={`font-bold ${isLightMode ? 'text-zinc-900' : 'text-white'}`}>{tunnelName}</span> 還有{' '}
+        <span className={`font-bold ${isLightMode ? 'text-zinc-900' : 'text-white'}`}>{minutes}</span> 分鐘變為{' '}
         <span className="text-emerald-400 font-bold">${toll}</span>
       </p>
     </div>
   );
 }
 
-function ScheduleTable({ dayType }: { dayType: DayType }) {
+function ScheduleTable({ dayType, isLightMode = false }: { dayType: DayType; isLightMode?: boolean }) {
   const segments = getScheduleSegments(dayType);
 
   return (
-    <div className="bg-zinc-800 rounded-2xl p-4 border border-zinc-700">
-      <h3 className="text-zinc-100 font-semibold mb-3">今日收費時段</h3>
+    <div className={`rounded-2xl p-4 border ${
+      isLightMode 
+        ? 'bg-white border-gray-200' 
+        : 'bg-zinc-800 border-zinc-700'
+    }`}>
+      <h3 className={`font-semibold mb-3 ${isLightMode ? 'text-zinc-900' : 'text-zinc-100'}`}>今日收費時段</h3>
       <div className="space-y-2">
         {segments.map((seg, index) => (
           <div
             key={index}
-            className="flex items-center gap-3 py-2 border-b border-zinc-700 last:border-0"
+            className={`flex items-center gap-3 py-2 border-b last:border-0 ${
+              isLightMode ? 'border-gray-200' : 'border-zinc-700'
+            }`}
           >
-            <span className="text-zinc-400 text-sm w-28 font-mono">{seg.time}</span>
+            <span className={`text-sm w-28 font-mono ${isLightMode ? 'text-zinc-600' : 'text-zinc-400'}`}>{seg.time}</span>
             <span className={`${seg.bg} text-white text-xs px-2 py-0.5 rounded-full`}>
               {seg.label}
             </span>
@@ -310,8 +426,17 @@ export default function App() {
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleType>('privateCar');
   const [dayType, setDayType] = useState<DayType>(() => getDefaultDayType(new Date()));
   const [selectedTunnel, setSelectedTunnel] = useState<string>('WHC');
+  const [themeMode, setThemeMode] = useState<'auto' | 'light' | 'dark'>('auto');
 
   const vehicleMultiplier = vehicleTypes.find((v) => v.id === selectedVehicle)?.multiplier ?? 1;
+
+  const isLightMode = (() => {
+    if (themeMode === 'light') return true;
+    if (themeMode === 'dark') return false;
+    // auto: 6am-6pm is light
+    const hour = currentTime.getHours();
+    return hour >= 6 && hour < 18;
+  })();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -395,28 +520,47 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-900 text-white flex flex-col">
+    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${
+      isLightMode 
+        ? 'bg-gray-100 text-zinc-900' 
+        : 'bg-zinc-900 text-white'
+    }`}>
       {/* Header */}
-      <header className="sticky top-0 bg-zinc-900/95 backdrop-blur-sm border-b border-zinc-800 px-4 py-4 z-40">
+      <header className={`sticky top-0 backdrop-blur-sm border-b px-4 py-4 z-40 transition-colors ${
+        isLightMode 
+          ? 'bg-gray-100/95 border-gray-200' 
+          : 'bg-zinc-900/95 border-zinc-800'
+      }`}>
         <div className="max-w-lg mx-auto">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-4xl font-bold tracking-tight text-white">
+              <div className={`text-4xl font-bold tracking-tight ${
+                isLightMode ? 'text-zinc-900' : 'text-white'
+              }`}>
                 {formatTime(displayDate)}
               </div>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-zinc-500 text-sm">{formatDate(currentTime)}</span>
+                <span className={`text-sm ${isLightMode ? 'text-zinc-600' : 'text-zinc-500'}`}>
+                  {formatDate(currentTime)}
+                </span>
                 {!useRealTime && (
                   <button
                     onClick={resetToRealTime}
-                    className="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-full hover:bg-emerald-500/30 transition-colors"
+                    className={`text-xs px-2 py-0.5 rounded-full transition-colors ${
+                      isLightMode 
+                        ? 'bg-emerald-100 text-emerald-600 hover:bg-emerald-200' 
+                        : 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30'
+                    }`}
                   >
                     返回實時
                   </button>
                 )}
               </div>
             </div>
-            <VehicleSelector selected={selectedVehicle} onSelect={setSelectedVehicle} />
+            <div className="flex items-center gap-2">
+              <ThemeToggle themeMode={themeMode} setThemeMode={setThemeMode} isLightMode={isLightMode} />
+              <VehicleSelector selected={selectedVehicle} onSelect={setSelectedVehicle} isLightMode={isLightMode} />
+            </div>
           </div>
         </div>
       </header>
@@ -429,6 +573,7 @@ export default function App() {
             selected={dayType}
             onSelect={handleDayTypeChange}
             defaultDayType={getDefaultDayType(currentTime)}
+            isLightMode={isLightMode}
           />
 
           {/* Tunnel Cards */}
@@ -442,6 +587,7 @@ export default function App() {
                 isInTransition={tollResult.isInTransition}
                 isSelected={selectedTunnel === tunnel.id}
                 onSelect={() => setSelectedTunnel(tunnel.id)}
+                isLightMode={isLightMode}
               />
             ))}
           </div>
@@ -452,24 +598,29 @@ export default function App() {
               minutes={tollResult.nextChangeMinutes}
               toll={getNextTollForTunnel(selectedTunnel)}
               tunnelName={selectedTunnelInfo?.shortName ?? ''}
+              isLightMode={isLightMode}
             />
           )}
 
           {/* Time Slider */}
-          <TimeSlider totalMinutes={selectedMinutes} onTimeChange={handleTimeChange} />
+          <TimeSlider totalMinutes={selectedMinutes} onTimeChange={handleTimeChange} isLightMode={isLightMode} />
 
           {/* Schedule Table */}
-          <ScheduleTable dayType={dayType} />
+          <ScheduleTable dayType={dayType} isLightMode={isLightMode} />
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="px-4 py-6 bg-zinc-800/50 border-t border-zinc-800">
+      <footer className={`px-4 py-6 border-t transition-colors ${
+        isLightMode 
+          ? 'bg-gray-50 border-gray-200' 
+          : 'bg-zinc-800/50 border-zinc-800'
+      }`}>
         <div className="max-w-lg mx-auto space-y-4">
           {/* Safety Warning */}
           <div className="flex items-center gap-3 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3">
             <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
-            <p className="text-amber-300 text-sm font-medium">
+            <p className="text-amber-600 text-sm font-medium">
               安全駕駛 • 停車後使用
             </p>
           </div>
@@ -480,23 +631,35 @@ export default function App() {
               href="https://www.td.gov.hk/en/traffic_in_hong_kong/tunnels_and_highways/tunnel_tunnel_rates/index.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-400 text-sm hover:text-emerald-500 transition-colors underline underline-offset-2"
+              className={`text-sm hover:text-emerald-500 transition-colors underline underline-offset-2 ${
+                isLightMode ? 'text-zinc-600' : 'text-zinc-400'
+              }`}
             >
               運輸署官方網站
             </a>
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-2 text-zinc-400 hover:text-emerald-500 transition-colors"
+              className={`flex items-center gap-2 hover:text-emerald-500 transition-colors ${
+                isLightMode ? 'text-zinc-600' : 'text-zinc-400'
+              }`}
             >
               <Share2 className="w-4 h-4" />
               <span className="text-sm">分享</span>
             </button>
           </div>
 
-          <p className="text-center text-zinc-600 text-xs">
-            HK 三隧收費預測 © 2026 • 僅供參考
-          </p>
+          <div className="flex flex-col items-center gap-2">
+            <p className={`text-xs ${isLightMode ? 'text-zinc-500' : 'text-zinc-600'}`}>
+              HK 三隧收費預測 © 2026 • 僅供參考
+            </p>
+            <div className="flex items-center gap-2">
+              <span className={`text-xs ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>Powered by</span>
+              <span className={`text-xs font-medium ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
+                Wisdom Link AI™
+              </span>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
