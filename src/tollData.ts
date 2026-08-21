@@ -10,13 +10,17 @@ export interface VehicleInfo {
   name: string;
   nameCn: string;
   multiplier: number;
+  isFixedToll: boolean;
+  fixedTollCHT?: number;
+  fixedTollEHC?: number;
+  fixedTollWHC?: number;
 }
 
 export const vehicleTypes: VehicleInfo[] = [
-  { id: 'privateCar', name: 'Private Car', nameCn: '私家車', multiplier: 1.0 },
-  { id: 'motorcycle', name: 'Motorcycle', nameCn: '電單車', multiplier: 0.5 },
-  { id: 'taxi', name: 'Taxi', nameCn: '的士', multiplier: 1.0 },
-  { id: 'otherCommercial', name: 'Other Commercial', nameCn: '其他商用車', multiplier: 1.5 },
+  { id: 'privateCar', name: 'Private Car', nameCn: '私家車', multiplier: 1.0, isFixedToll: false },
+  { id: 'motorcycle', name: 'Motorcycle', nameCn: '電單車', multiplier: 0.4, isFixedToll: false },
+  { id: 'taxi', name: 'Taxi', nameCn: '的士', multiplier: 1.0, isFixedToll: true, fixedTollCHT: 25, fixedTollEHC: 25, fixedTollWHC: 25 },
+  { id: 'otherCommercial', name: 'Other Commercial', nameCn: '其他商用車', multiplier: 1.0, isFixedToll: true, fixedTollCHT: 50, fixedTollEHC: 50, fixedTollWHC: 50 },
 ];
 
 export interface TunnelInfo {

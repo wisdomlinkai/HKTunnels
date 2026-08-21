@@ -99,6 +99,7 @@ function TunnelCard({
   isSelected,
   onSelect,
   isLightMode = false,
+  isFixedToll = false,
 }: {
   tunnel: TunnelInfo;
   toll: number;
@@ -107,7 +108,12 @@ function TunnelCard({
   isSelected: boolean;
   onSelect: () => void;
   isLightMode?: boolean;
+  isFixedToll?: boolean;
 }) {
+  const displayStyle = isFixedToll 
+    ? { bg: 'bg-slate-500', border: 'border-slate-400', label: '固定收費' }
+    : periodStyle;
+
   return (
     <button
       type="button"
@@ -140,14 +146,14 @@ function TunnelCard({
         <span className={`font-extrabold ${isSelected ? 'text-5xl' : 'text-4xl'} ${isLightMode ? 'text-zinc-900' : 'text-white'}`}>
           ${toll}
         </span>
-        {isInTransition && (
+        {isInTransition && !isFixedToll && (
           <p className="text-xs text-orange-400 mt-1">過渡中</p>
         )}
       </div>
 
       <div className="mt-3 flex justify-center">
         <span
-          className={`${periodStyle.bg} text-white text-xs font-semibold px-2.5 py-1 rounded-full`}
+          className={`${displayStyle.bg} text-white text-xs font-semibold px-2.5 py-1 rounded-full`}
         >
           {periodStyle.label}
         </span>
@@ -349,7 +355,9 @@ function VehicleSelector({
                 {vehicle.nameCn}
               </span>
               <span className={`text-sm ${isLightMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
-                ×{vehicle.multiplier}
+                {vehicle.isFixedToll
+                  ? `固定 $${vehicle.fixedTollCHT}`
+                  : `時段收費`}
               </span>
             </button>
           ))}
@@ -476,8 +484,23 @@ export default function App() {
   })();
 
   const selectedTunnelInfo = tunnels.find((t) => t.id === selectedTunnel);
+  const selectedVehicleInfo = vehicleTypes.find((v) => v.id === selectedVehicle);
 
   const getTollForTunnel = (tunnelId: string) => {
+    // Fixed tolls for commercial vehicles
+    if (selectedVehicleInfo?.isFixedToll) {
+      switch (tunnelId) {
+        case 'CHT':
+          return selectedVehicleInfo.fixedTollCHT ?? 25;
+        case 'EHC':
+          return selectedVehicleInfo.fixedTollEHC ?? 25;
+        case 'WHC':
+          return selectedVehicleInfo.fixedTollWHC ?? 25;
+        default:
+          return 25;
+      }
+    }
+    // Time-varying tolls for private cars and motorcycles
     switch (tunnelId) {
       case 'CHT':
         return Math.round(tollResult.tollCHT * vehicleMultiplier);
@@ -491,6 +514,11 @@ export default function App() {
   };
 
   const getNextTollForTunnel = (tunnelId: string) => {
+    // Fixed tolls for commercial vehicles - no change
+    if (selectedVehicleInfo?.isFixedToll) {
+      return getTollForTunnel(tunnelId);
+    }
+    // Time-varying tolls for private cars and motorcycles
     const mult = vehicleMultiplier;
     switch (tunnelId) {
       case 'CHT':
@@ -588,12 +616,13 @@ export default function App() {
                 isSelected={selectedTunnel === tunnel.id}
                 onSelect={() => setSelectedTunnel(tunnel.id)}
                 isLightMode={isLightMode}
+                isFixedToll={selectedVehicleInfo?.isFixedToll ?? false}
               />
             ))}
           </div>
 
           {/* Next Change Info */}
-          {tollResult.nextChangeMinutes !== null && tollResult.nextChangeMinutes > 0 && (
+          {tollResult.nextChangeMinutes !== null && tollResult.nextChangeMinutes > 0 && !selectedVehicleInfo?.isFixedToll && (
             <NextChangeInfo
               minutes={tollResult.nextChangeMinutes}
               toll={getNextTollForTunnel(selectedTunnel)}
