@@ -496,6 +496,8 @@ export default function App() {
           return selectedVehicleInfo.fixedTollEHC ?? 25;
         case 'WHC':
           return selectedVehicleInfo.fixedTollWHC ?? 25;
+        case 'TLT':
+          return selectedVehicleInfo.fixedTollTLT ?? 28;
         default:
           return 25;
       }
@@ -508,6 +510,8 @@ export default function App() {
         return Math.round(tollResult.tollEHC * vehicleMultiplier);
       case 'WHC':
         return Math.round(tollResult.tollWHC * vehicleMultiplier);
+      case 'TLT':
+        return Math.round(tollResult.tollTLT * vehicleMultiplier);
       default:
         return 20;
     }
@@ -527,6 +531,8 @@ export default function App() {
         return Math.round((tollResult.nextChangeTollEHC ?? 20) * mult);
       case 'WHC':
         return Math.round((tollResult.nextChangeTollWHC ?? 20) * mult);
+      case 'TLT':
+        return Math.round((tollResult.nextChangeTollTLT ?? 18) * mult);
       default:
         return 20;
     }
@@ -605,7 +611,7 @@ export default function App() {
           />
 
           {/* Tunnel Cards */}
-          <div className="flex gap-3 items-stretch justify-center px-2">
+          <div className="grid grid-cols-2 gap-3 px-2">
             {tunnels.map((tunnel) => (
               <TunnelCard
                 key={tunnel.id}
